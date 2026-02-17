@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KHROMA — Visual Artist Portfolio</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; overflow-x: hidden; }
+        
+        .custom-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            padding: 12px;
+        }
+        
+        @media (max-width: 1024px) {
+            .custom-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+        
+        @media (max-width: 640px) {
+            .custom-grid { grid-template-columns: 1fr; }
+        }
+        
+        .grid-item {
+            aspect-ratio: 1;
+            overflow: hidden;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+            background: #1a1a1a;
+        }
+        
+        .grid-item:hover {
+            transform: scale(1.02);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+        
+        .grid-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+        
+        .grid-item:hover img { transform: scale(1.1); }
+        
+        .hero-text {
+            font-size: clamp(2rem, 6vw, 5rem);
+            line-height: 0.9;
+            letter-spacing: -0.02em;
+            font-weight: 800;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.95);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .modal.active { display: flex; }
+        
+        .modal-content {
+            max-width: 90vw;
+            max-height: 90vh;
+            object-fit: contain;
+        }
+        
+        .modal-close {
+            position: absolute;
+            top: 20px; right: 40px;
+            color: white;
+            font-size: 40px;
+            cursor: pointer;
+        }
+        
+        .nav-arrows {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            color: white;
+            font-size: 30px;
+            cursor: pointer;
+            padding: 20px;
+        }
+        
+        .nav-prev { left: 20px; }
+        .nav-next { right: 20px; }
+        
+        .image-counter {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: white;
+            font-size: 14px;
+        }
+        
+        .description-text {
+            text-align: justify;
+            white-space: pre-line;
+        }
+    </style>
+</head>
+<body>
+    <div class="min-h-screen flex flex-col lg:flex-row">
+        <!-- Left Side -->
+        <div class="w-full lg:w-[45%] bg-[#f0e6f5] flex flex-col justify-center px-8 lg:px-16 py-12 lg:py-0">
+            <div class="max-w-xl">
+                <h1 class="hero-text text-gray-900">KHROMA</h1>
+                
+                <p class="text-lg text-gray-800 font-semibold mt-6 mb-6 uppercase tracking-wide">
+                    Visual Artist 3D Artist– Art Direction
+                </p>
+                
+                <p class="description-text text-gray-700 text-sm leading-relaxed max-w-md">
+3D visual artist specialized in cover art, character design and visual identity for music artists.
+
+Focused on high energy aesthetics, strong compositions and distinctive digital branding.</p>
+            </div>
+        </div>
+        
+        <!-- Right Side -->
+        <div class="w-full lg:w-[55%] bg-black overflow-y-auto h-screen">
+            <div class="custom-grid" id="imageGrid"></div>
+        </div>
+    </div>
+    
+    <!-- Modal -->
+    <div class="modal" id="imageModal">
+        <span class="modal-close" onclick="closeModal()">&times;</span>
+        <span class="nav-arrows nav-prev" onclick="changeImage(-1)">&#10094;</span>
+        <span class="nav-arrows nav-next" onclick="changeImage(1)">&#10095;</span>
+        <img class="modal-content" id="modalImage" src="" alt="Preview">
+        <div class="image-counter" id="imageCounter">1 / 30</div>
+    </div>
+
+    <script>
+        const artworkImages = [
+            "https://i.imgur.com/suOu6n1.jpg",
+            "https://i.imgur.com/TDgXQn8.jpg",
+            "https://i.imgur.com/vPMOCbf.jpg",
+            "https://i.imgur.com/DH6s3c1.jpg",
+            "https://i.imgur.com/qNNBjxu.jpg",
+            "https://i.imgur.com/MKCVF4v.jpg",
+            "https://i.imgur.com/FzbeHcM.jpg",
+            "https://i.imgur.com/xhz6q5T.jpg",
+            "https://i.imgur.com/iFFez8q.jpg",
+            "https://i.imgur.com/4BVsja3.jpg",
+            "https://i.imgur.com/mJOehc4.jpg",
+            "https://i.imgur.com/1p8Jkg7.jpg",
+            "https://i.imgur.com/sTmszng.jpg",
+            "https://i.imgur.com/nFc0Vx6.jpg",
+            "https://i.imgur.com/BChMgwu.jpg",
+            "https://i.imgur.com/tgpNpJU.jpg",
+            "https://i.imgur.com/qouci3B.jpg",
+            "https://i.imgur.com/jGNtRlY.jpg",
+            "https://i.imgur.com/DbLudCG.jpg",
+            "https://i.imgur.com/HaQLTYl.jpg",
+            "https://i.imgur.com/xfXLgSQ.jpg",
+            "https://i.imgur.com/hliLt5x.jpg",
+            "https://i.imgur.com/SwZXxe2.jpg",
+            "https://i.imgur.com/PCdqIhw.jpg",
+            "https://i.imgur.com/NL0bBFw.jpg",
+            "https://i.imgur.com/JjTH0pC.jpg",
+            "https://i.imgur.com/8y4ODV9.jpg",
+            "https://i.imgur.com/Eyizx4j.jpg",
+            "https://i.imgur.com/Gv05E96.jpg",
+            "https://i.imgur.com/EPWx4gj.jpg"
+        ];
+        
+        let currentImageIndex = 0;
+        
+        function createGridItem(url, index) {
+            const div = document.createElement('div');
+            div.className = 'grid-item';
+            div.innerHTML = `<img src="${url}" alt="Artwork ${index + 1}" loading="lazy" onerror="this.style.display='none'">`;
+            div.onclick = () => openModal(index);
+            return div;
+        }
+        
+        function loadAllImages() {
+            const grid = document.getElementById('imageGrid');
+            artworkImages.forEach((url, index) => {
+                grid.appendChild(createGridItem(url, index));
+            });
+        }
+        
+        function openModal(index) {
+            currentImageIndex = index;
+            document.getElementById('modalImage').src = artworkImages[currentImageIndex];
+            document.getElementById('imageCounter').textContent = `${currentImageIndex + 1} / ${artworkImages.length}`;
+            document.getElementById('imageModal').classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+        
+        function closeModal() {
+            document.getElementById('imageModal').classList.remove('active');
+            document.body.style.overflow = '';
+        }
+        
+        function changeImage(direction) {
+            currentImageIndex += direction;
+            if (currentImageIndex < 0) currentImageIndex = artworkImages.length - 1;
+            if (currentImageIndex >= artworkImages.length) currentImageIndex = 0;
+            document.getElementById('modalImage').src = artworkImages[currentImageIndex];
+            document.getElementById('imageCounter').textContent = `${currentImageIndex + 1} / ${artworkImages.length}`;
+        }
+        
+        document.getElementById('imageModal').addEventListener('click', function(e) {
+            if (e.target === this) closeModal();
+        });
+        
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeModal();
+            if (e.key === 'ArrowLeft') changeImage(-1);
+            if (e.key === 'ArrowRight') changeImage(1);
+        });
+        
+        loadAllImages();
+    </script>
+</body>
+</html>
